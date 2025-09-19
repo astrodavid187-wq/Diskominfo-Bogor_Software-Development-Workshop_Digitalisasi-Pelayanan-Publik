@@ -1,6 +1,6 @@
-# Layanan Publik Mobile
+# Damkar Mobile
 
-Sistem Layanan Publik Mobile Responsive dengan fitur pengajuan layanan, tracking status, dan notifikasi WhatsApp/Email.
+Sistem Damkar Mobile Responsive dengan fitur pengajuan layanan, tracking status, dan notifikasi WhatsApp/Email.
 
 ## 🚀 Fitur
 
@@ -17,7 +17,7 @@ Sistem Layanan Publik Mobile Responsive dengan fitur pengajuan layanan, tracking
 Sebelum memulai, pastikan Anda telah menginstall:
 
 - **Node.js** (v18 atau lebih baru)
-- **Git**
+- **Git**cm
 - **Cursor** (atau VS Code)
 - **PostgreSQL** (untuk development lokal) atau akun **Render**
 
@@ -26,7 +26,7 @@ Sebelum memulai, pastikan Anda telah menginstall:
 ### 1. Clone Repository
 
 ```bash
-git clone <repository-url>
+git clone <repository-url
 cd Workshop-Disko
 ```
 

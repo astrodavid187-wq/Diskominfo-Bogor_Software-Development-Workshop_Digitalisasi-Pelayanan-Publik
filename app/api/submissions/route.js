@@ -136,12 +136,30 @@ export async function POST(request) {
 
     const body = await request.json();
 
-    // Validate required fields
-    const { nama, nik, email, no_wa, jenis_layanan, consent } = body;
+    // Validate required fields and email format
+    const { nama, nik, email, no_wa, jenis_layanan, consent } = body || {};
 
-    if (!nama || !nik || !email || !no_wa || !jenis_layanan || !consent) {
+    const errors = {};
+
+    const isEmpty = (v) => typeof v === "string" ? v.trim() === "" : !v;
+
+    if (isEmpty(nama)) errors.nama = "Nama wajib diisi";
+    if (isEmpty(nik)) errors.nik = "NIK wajib diisi";
+    if (isEmpty(email)) {
+      errors.email = "Email wajib diisi";
+    } else {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(String(email).trim())) {
+        errors.email = "Format email tidak valid";
+      }
+    }
+    if (isEmpty(no_wa)) errors.no_wa = "Nomor WhatsApp wajib diisi";
+    if (isEmpty(jenis_layanan)) errors.jenis_layanan = "Jenis layanan wajib dipilih";
+    if (!consent) errors.consent = "Persetujuan wajib";
+
+    if (Object.keys(errors).length > 0) {
       return NextResponse.json(
-        { message: "Semua field harus diisi" },
+        { message: "Validasi gagal", errors },
         { status: 400 }
       );
     }

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Table, Select, message, Card, Row, Col } from "antd";
+import { Table, Select, message, Card, Row, Col, Input } from "antd";
 import {
   PieChart,
   Pie,
@@ -22,6 +22,9 @@ export default function AdminDashboard() {
   const [chartData, setChartData] = useState([]);
   const [updatingStatus, setUpdatingStatus] = useState({}); // Track which submission is being updated
   const [refreshing, setRefreshing] = useState(false); // Track refresh loading state
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortField, setSortField] = useState("createdAt");
+  const [sortDir, setSortDir] = useState("desc");
 
   const COLORS = ["#ffc107", "#1890ff", "#52c41a", "#ff4d4f"];
 
@@ -55,8 +58,10 @@ export default function AdminDashboard() {
       const forceRefresh = Date.now();
       const cacheBuster = Math.random().toString(36).substring(7);
 
+      const qParam = searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : "";
+      const sortParam = `&sort=${encodeURIComponent(sortField)}&dir=${encodeURIComponent(sortDir)}`;
       const response = await fetch(
-        `/api/admin/submissions?t=${timestamp}&r=${random}&force=${forceRefresh}&cb=${cacheBuster}&_=${Date.now()}`,
+        `/api/admin/submissions?t=${timestamp}&r=${random}&force=${forceRefresh}&cb=${cacheBuster}&_=${Date.now()}${qParam}${sortParam}`,
         {
           headers: {
             "Cache-Control": "no-cache, no-store, must-revalidate, max-age=0",
@@ -73,8 +78,9 @@ export default function AdminDashboard() {
       const data = await response.json();
 
       if (response.ok) {
-        setSubmissions(data);
-        updateChartData(data);
+        const items = Array.isArray(data) ? data : (data && data.items) ? data.items : [];
+        setSubmissions(items);
+        updateChartData(items);
         if (showLoading) {
           message.success("Data berhasil diperbarui");
         }
@@ -93,6 +99,22 @@ export default function AdminDashboard() {
 
   // Simple refresh function
   const handleRefresh = () => {
+    fetchSubmissions(true);
+  };
+
+  const handleSearch = (value) => {
+    setSearchQuery(value.trim());
+    // Fetch with new query
+    fetchSubmissions(true);
+  };
+
+  const handleSortChange = (value) => {
+    setSortField(value);
+    fetchSubmissions(true);
+  };
+
+  const handleDirChange = (value) => {
+    setSortDir(value);
     fetchSubmissions(true);
   };
 
@@ -739,22 +761,61 @@ export default function AdminDashboard() {
         {/* Table */}
         <Card title="Daftar Pengajuan">
           <div className="mb-4">
-            <Select
-              value={statusFilter}
-              onChange={setStatusFilter}
-              style={{ width: "100%", maxWidth: 200 }}
-              placeholder="Filter by status"
-              disabled={loading || Object.values(updatingStatus).some(Boolean)}
-              loading={loading}
-            >
-              <Option value="ALL">Semua Status</Option>
-              <Option value="PENGAJUAN_BARU">Pengajuan Baru</Option>
-              <Option value="DIPROSES">Sedang Diproses</Option>
-              <Option value="SELESAI">Selesai</Option>
-              <Option value="DITOLAK">Ditolak</Option>
-            </Select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+              <div className="col-span-1">
+                <Input.Search
+                  allowClear
+                  placeholder="Cari nama atau email"
+                  enterButton
+                  onSearch={handleSearch}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  value={searchQuery}
+                  disabled={loading}
+                />
+              </div>
+              <div className="col-span-1">
+                <Select
+                  value={statusFilter}
+                  onChange={setStatusFilter}
+                  style={{ width: "100%" }}
+                  placeholder="Filter status"
+                  disabled={loading || Object.values(updatingStatus).some(Boolean)}
+                  loading={loading}
+                >
+                  <Option value="ALL">Semua Status</Option>
+                  <Option value="PENGAJUAN_BARU">Pengajuan Baru</Option>
+                  <Option value="DIPROSES">Sedang Diproses</Option>
+                  <Option value="SELESAI">Selesai</Option>
+                  <Option value="DITOLAK">Ditolak</Option>
+                </Select>
+              </div>
+              <div className="col-span-1">
+                <Select
+                  value={sortField}
+                  onChange={handleSortChange}
+                  disabled={loading}
+                  size="middle"
+                  style={{ width: "100%" }}
+                >
+                  <Option value="createdAt">Urutkan: Tanggal Dibuat</Option>
+                  <Option value="status">Urutkan: Status</Option>
+                </Select>
+              </div>
+              <div className="col-span-1">
+                <Select
+                  value={sortDir}
+                  onChange={handleDirChange}
+                  disabled={loading}
+                  size="middle"
+                  style={{ width: "100%" }}
+                >
+                  <Option value="asc">Naik</Option>
+                  <Option value="desc">Turun</Option>
+                </Select>
+              </div>
+            </div>
             {loading && (
-              <span className="ml-2 text-xs sm:text-sm text-gray-500">
+              <span className="mt-2 inline-block text-xs sm:text-sm text-gray-500">
                 Memuat data...
               </span>
             )}

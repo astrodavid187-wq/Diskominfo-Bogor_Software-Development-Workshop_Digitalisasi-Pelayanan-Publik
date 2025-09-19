@@ -61,18 +61,20 @@ export default function NewSubmission() {
 
     if (!formData.nik.trim()) {
       newErrors.nik = "NIK wajib diisi";
-    } else if (formData.nik.length !== 16) {
-      newErrors.nik = "NIK harus 16 digit";
-    } else if (!/^\d+$/.test(formData.nik)) {
-      newErrors.nik = "NIK hanya boleh berisi angka";
+    } else if (!/^\d{16}$/.test(formData.nik)) {
+      newErrors.nik = "Nomor KTP harus 16 digit";
     }
 
-    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    if (!formData.email.trim()) {
+      newErrors.email = "Email wajib diisi";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = "Format email tidak valid";
     }
 
     if (!formData.no_wa.trim()) {
       newErrors.no_wa = "Nomor WhatsApp wajib diisi";
+    } else if (!/^\d+$/.test(formData.no_wa.trim())) {
+      newErrors.no_wa = "Nomor WhatsApp harus berupa angka saja";
     }
 
     if (!formData.jenis_layanan) {
@@ -172,6 +174,8 @@ export default function NewSubmission() {
             value={formData.nik}
             onChange={handleChange}
             maxLength={16}
+            inputMode="numeric"
+            pattern="\d*"
             className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black ${
               errors.nik ? "border-red-500" : "border-gray-300"
             }`}
@@ -188,7 +192,7 @@ export default function NewSubmission() {
             htmlFor="email"
             className="block text-sm font-medium text-gray-700 mb-2"
           >
-            Email (Opsional)
+            Email *
           </label>
           <input
             type="email"
@@ -220,10 +224,12 @@ export default function NewSubmission() {
             name="no_wa"
             value={formData.no_wa}
             onChange={handleChange}
+            inputMode="numeric"
+            pattern="[0-9]*"
             className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black ${
               errors.no_wa ? "border-red-500" : "border-gray-300"
             }`}
-            placeholder="08xxxxxxxxxx (akan diformat ke +62...)"
+            placeholder="Masukkan angka saja, contoh: 081234567890"
           />
           {errors.no_wa && (
             <p className="mt-1 text-sm text-red-600">{errors.no_wa}</p>
